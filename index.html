@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NBA 主客場優勢與「背靠背（B2B）」疲勞效應分析｜SDG 3 &amp; SDG 8 報告</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --card: #131c2e;
+      --border: #23304c;
+      --text: #e6ecf5;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --orange: #f97316;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      padding: 40px 20px 80px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+
+    header {
+      margin-bottom: 40px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: clamp(1.7rem, 3.5vw, 2.4rem);
+      line-height: 1.3;
+      margin-bottom: 14px;
+      background: linear-gradient(90deg, #ffffff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin: 28px 0 40px;
+    }
+
+    .metric-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--orange);
+    }
+
+    .metric-value.cyan {
+      color: var(--cyan);
+    }
+
+    .metric-note {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 4px;
+    }
+
+    section {
+      margin-bottom: 42px;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      color: #ffffff;
+      margin-bottom: 14px;
+      padding-left: 12px;
+      border-left: 4px solid var(--cyan);
+    }
+
+    p {
+      margin-bottom: 14px;
+      color: #d5dfed;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 24px;
+      margin-top: 14px;
+    }
+
+    ul {
+      padding-left: 20px;
+      color: #d5dfed;
+    }
+
+    li {
+      margin-bottom: 10px;
+    }
+
+    li strong {
+      color: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      background: var(--card);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    th {
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .highlight-neg {
+      color: var(--orange);
+      font-weight: 700;
+    }
+
+    .highlight-cyan {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .sdg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .sdg-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--cyan);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .sdg-box.orange {
+      border-top-color: var(--orange);
+    }
+
+    .sdg-box h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    .sdg-box p {
+      font-size: 0.92rem;
+      margin-bottom: 0;
+      color: var(--muted);
+    }
+
+    pre {
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-top: 10px;
+    }
+
+    a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">SDG 3 &amp; SDG 8｜健康福祉與尊嚴勞動</div>
+      <h1>賽場上的過勞代價？以 SDG 3 與 SDG 8 檢視 NBA 主客場優勢與「背靠背（B2B）」疲勞風險</h1>
+      <p class="subtitle">本研究以 Kaggle <code>nathanlauga/nba-games</code> 歷史比賽資料集為統一口徑，分析 NBA 聯盟的主客場勝率差距、連續兩天出賽（Back-to-Back, B2B）造成的競技表現衰退，並透過 Gradio 互動式儀表板量化特定對戰組合的疲勞風險。</p>
+    </header>
+
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="metric-label">全聯盟 B2B 勝率衝擊</div>
+        <div class="metric-value">-7.48%</div>
+        <div class="metric-note">相較於正常休息場次平均下滑幅度</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">全聯盟 B2B 得分衝擊</div>
+        <div class="metric-value">-2.32 分</div>
+        <div class="metric-note">連續兩天出賽的場均得分衰退</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">主客場勝率差距前二</div>
+        <div class="metric-value cyan">&gt; 21%</div>
+        <div class="metric-note">UTA、DEN 高原主場效應最為顯著</div>
+      </div>
+    </div>
+
+    <section>
+      <h2>摘要</h2>
+      <p>NBA 賽季中，球隊在面臨「背靠背（B2B）」高強度連續出賽時，全聯盟平均勝率較正常休息狀態下滑 <strong>7.48%</strong>，平均得分減少 <strong>2.32 分</strong>；同時，各隊主客場勝率差距顯著，猶他爵士（<code>UTA</code>）、丹佛金塊（<code>DEN</code>）與金州勇士（<code>GSW</code>）主客場差距皆超過 <strong>21%</strong>。</p>
+      <p>從聯合國永續發展目標（SDGs）視角檢視，密集賽程與長途客場移動不僅影響比賽公平性，更直接衝擊運動員的身心恢復（<strong>SDG 3</strong>）與職業工時管理（<strong>SDG 8</strong>）；當「客場」與「背靠背」雙重劣勢疊加時，構成賽程中最值得關注的結構性疲勞風險。</p>
+    </section>
+
+    <section>
+      <h2>研究問題與 SDG 目標架構</h2>
+      <div class="sdg-grid">
+        <div class="sdg-box">
+          <h3>SDG 3｜良好健康與福祉</h3>
+          <p>量化高強度連續出賽帶來的疲勞效應，降低運動員急慢性受傷風險，重視身心恢復。</p>
+        </div>
+        <div class="sdg-box orange">
+          <h3>SDG 8｜尊嚴勞動與經濟成長</h3>
+          <p>賽程密度本質屬於職業工時管理，以數據支持負荷管理（Load Management），保障長期職涯健康。</p>
+        </div>
+        <div class="sdg-box">
+          <h3>SDG 13｜氣候行動（延伸）</h3>
+          <p>客場與 B2B 伴隨高頻率跨州包機飛行，推動區域化賽程可同時減輕球員疲勞與航空碳足跡。</p>
+        </div>
+      </div>
+      <div class="card">
+        <ul>
+          <li><strong>問題 1：</strong>聯盟各隊的主客場優勢差距有多大？哪些球隊構成結構性地理優勢？</li>
+          <li><strong>問題 2：</strong>連續兩天出賽（B2B）對勝率與得分的實際懲罰幅度為何？</li>
+          <li><strong>問題 3：</strong>如何透過互動式工具將疲勞數據轉化為可試算的賽程風險指標？</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>賽程疲勞與對戰模擬結果</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>分析維度</th>
+            <th>基準狀態（正常休息）</th>
+            <th>疲勞狀態／修正結果</th>
+            <th>變化與結論</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>全聯盟平均勝率</strong></td>
+            <td>正常休息場次</td>
+            <td>背靠背（B2B）出賽</td>
+            <td class="highlight-neg">-7.48%（顯著下滑）</td>
+          </tr>
+          <tr>
+            <td><strong>全聯盟平均得分</strong></td>
+            <td>正常休息場次</td>
+            <td>背靠背（B2B）出賽</td>
+            <td class="highlight-neg">-2.32 分</td>
+          </tr>
+          <tr>
+            <td><strong>實例：LAC (主) vs. GSW (客，B2B)</strong></td>
+            <td>歷史對戰主隊勝率 55.10%（49 場）</td>
+            <td>主隊預估勝率 <span class="highlight-cyan">62.59%</span></td>
+            <td>客隊預估得分 107.6 → <strong>105.3 分</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>各隊觀察（結構性差異）</h2>
+      <div class="card">
+        <ul>
+          <li><strong>前段班（主場一條龍）：</strong>猶他爵士（<code>UTA</code>）、丹佛金塊（<code>DEN</code>）因高海拔環境對客隊體能造成額外負擔，主客場勝率差高居聯盟前二，金州勇士（<code>GSW</code>）緊隨其後。</li>
+          <li><strong>後段班（差距最小）：</strong>紐約尼克（<code>NYK</code>）、鳳凰城太陽（<code>PHX</code>）等隊主客場差距約在 12% 上下，相對不受單一場地影響。</li>
+          <li><strong>管理啟示：</strong>單純以「全聯盟平均」制定賽程無法反映實際疲勞衝擊，聯盟在安排高原客場與長途移動時，應避免與 B2B 賽程重疊。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>核心特徵工程（Python）</h2>
+      <p>透過 Pandas 將原始比賽表拆解為「每隊每場」的獨立明細，計算距離上一場比賽的天數並標記背靠背賽程：</p>
+      <pre><code># 計算距離上一場比賽的天數
+team_games['DAYS_SINCE_LAST'] = team_games.groupby('TEAM_ID')['DATE'].diff().dt.days
+team_games['IS_B2B'] = team_games['DAYS_SINCE_LAST'] == 1
+
+# 排除季初與休賽季異常值
+clean_df = team_games[(team_games['DAYS_SINCE_LAST'] &gt;= 1) &amp; (team_games['DAYS_SINCE_LAST'] &lt;= 10)]</code></pre>
+    </section>
+
+    <section>
+      <h2>結論與永續建議</h2>
+      <p>數據證實 NBA 的賽程結構存在明顯的「主客場不對稱」與「背靠背疲勞懲罰」。透過本專案建置的 <strong>Gradio 互動式儀表板</strong>，可即時輸入主客隊與 B2B 狀態進行勝率與得分試算，作為評估賽程疲勞風險的決策輔助工具。</p>
+      <div class="card">
+        <ul>
+          <li><strong>減少雙重劣勢疊加（SDG 3、SDG 8）：</strong>優化賽程演算法，降低「客場 + 背靠背」出現頻率，維護球員健康與勞動品質。</li>
+          <li><strong>推行區域化巡迴賽程（SDG 13）：</strong>集中安排同區客場比賽，減少跨時區折返飛行，同步降低球隊疲勞與航空碳足跡。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>方法限制與資料來源</h2>
+      <div class="card">
+        <ul>
+          <li><strong>研究限制：</strong>現行簡易試算模型未納入球員個別傷病、輪休名單、裁判尺度與跨季陣容變動等變數，結果主要反映歷史賽程密度下的平均趨勢。</li>
+          <li><strong>資料來源：</strong><a href="https://www.kaggle.com/datasets/nathanlauga/nba-games" target="_blank" rel="noopener">Kaggle — NBA games data (nathanlauga/nba-games)</a></li>
+          <li><strong>參考框架：</strong>聯合國永續發展目標（SDGs）— SDG 3、SDG 8、SDG 13</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      NBA 主客場優勢與「背靠背（B2B）」疲勞效應分析專案｜資料科學 × SDG 永續發展報告
+    </footer>
+  </div>
+</body>
+</html>
